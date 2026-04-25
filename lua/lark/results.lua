@@ -16,6 +16,7 @@ local M = {}
 
 local cli = require("lark.cli")
 local actions_mod = require("lark.actions")
+local fallback = require("lark.fallback")
 
 local function format_row(item)
   local pieces = { item.icon or "•" }
@@ -43,14 +44,9 @@ end
 function M.show(plugin_name, output)
   -- Forms and mini-apps don't fit Telescope's picker model. Drop into the
   -- floating terminal so the user gets the full TUI for those flows.
-  if output.form or output.layout then
-    local why = output.form and "form input" or "mini-app layout"
-    vim.notify(
-      "lark.nvim: `" .. plugin_name .. "` requires " .. why
-        .. " — opening floating terminal instead",
-      vim.log.levels.INFO
-    )
-    require("lark").search(plugin_name)
+  local needs_fallback, reason = fallback.needs_fallback(output)
+  if needs_fallback then
+    fallback.run_in_terminal(plugin_name, reason)
     return
   end
 

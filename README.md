@@ -1,11 +1,19 @@
 # lark.nvim
 
 Neovim integration for [larkline](https://github.com/TaylorFinklea/larkline) —
-opens `lark` in a floating terminal with project context, and (since larkline
-v0.10) lets plugins open files back in the parent Neovim.
+a Telescope-native picker over the full plugin catalog, plus a floating
+terminal escape hatch.
 
-> **v3 in development.** Telescope-native picker for the full plugin catalog
-> is the next milestone — see [Roadmap](#roadmap).
+## What it does
+
+`:Telescope lark` opens a fuzzy-searchable picker over every larkline plugin.
+`<CR>` invokes the plugin and pushes a results picker on top; `<CR>` on a
+result row fires the primary action (open in browser / copy to clipboard /
+open file in nvim / etc); `<C-a>` opens a sub-picker over all available
+actions for that row. Chain actions (transition lists, detail drill-ins,
+TOTP-copy) push fresh pickers on the stack — `<Esc>` returns to the
+previous one. Forms (Bitwarden Generate Password, Atlassian New Issue) and
+mini-apps (Docker Dashboard) fall back automatically to a floating terminal.
 
 ## Install
 
@@ -14,19 +22,36 @@ Using [lazy.nvim](https://github.com/folke/lazy.nvim):
 ```lua
 {
   "TaylorFinklea/lark.nvim",
+  dependencies = { "nvim-telescope/telescope.nvim" },  -- optional
   config = function()
     require("lark").setup({})
+    -- Register the Telescope extension so `:Telescope lark` works.
+    pcall(require("telescope").load_extension, "lark")
   end,
-  keys = {
-    { "<C-l>", "<cmd>Lark<cr>", desc = "Open lark", mode = { "n", "t" } },
-  },
 }
 ```
+
+`telescope.nvim` is a *peer dependency*. Without it, lark.nvim still works
+in floating-terminal mode (`:Lark`, `<C-l>`).
+
+Requires `lark` v0.13.0+ on `$PATH` (the Telescope source uses
+`lark list --json` and `lark action`, both new in v0.13.0).
+
+## Default keymaps
+
+| Keys | Mode | Action |
+|---|---|---|
+| `<C-l>` | n / t | Open the Telescope picker (auto-falls back to TUI if telescope isn't installed) |
+| `<C-l><C-l>` | n / t | Open the floating-terminal TUI explicitly |
+
+Override in your lazy.nvim spec via `keys = { … }` if needed.
 
 ## Commands
 
 | Command | Action |
 |---|---|
+| `:Telescope lark` | Telescope picker over the larkline plugin catalog |
+| `:LarkTelescope` | Same picker without loading the Telescope extension first |
 | `:Lark` | Open lark in a floating terminal |
 | `:LarkToggle` | Toggle the floating terminal |
 | `:LarkSearch [query]` | Open lark with a pre-filled search query |
@@ -45,10 +70,7 @@ Whenever the floating terminal opens, these env vars are inherited by `lark`:
 ## Parent-editor integration (larkline v0.10+)
 
 When lark runs inside `:terminal`, Neovim exposes its RPC socket as `$NVIM`.
-lark plugins can use this to dispatch edits back to the parent editor instead
-of launching a secondary editor in a shell.
-
-### From a Lua plugin
+lark plugins can use this to dispatch edits back to the parent editor.
 
 ```lua
 -- Emit an action that opens a file in the parent nvim:
@@ -62,9 +84,8 @@ lark.nvim_exec(":LspInfo")   -- returns true/false
 ```
 
 When `$NVIM` is not set (lark running outside nvim), `nvim_edit` falls back
-to the same behavior as `open` (system URL handler) with a status flash that
-explains. `lark.nvim_exec` is a no-op that returns `false`, so plugins can
-feature-detect:
+to the system URL handler with a status flash that explains. `lark.nvim_exec`
+is a no-op that returns `false`, so plugins can feature-detect:
 
 ```lua
 if lark.env("NVIM") then
@@ -91,24 +112,21 @@ require("lark").setup({
 })
 ```
 
-## Roadmap
+## How the picker stacks work
 
-### v3 — Telescope-native picker (in progress)
+`:Telescope lark` is the entry point. The picker stack grows as you drill in:
 
-`:Telescope lark` opens a Telescope picker over the full larkline plugin
-catalog. Hitting Enter on a result fires the plugin's primary action without
-ever leaving nvim.
+1. **Plugin picker** — every entry from `lark list --json`. `<CR>` invokes.
+2. **Results picker** — items from the plugin's `on_run`. `<CR>` fires the
+   primary action; `<C-a>` opens an action sub-picker.
+3. **Chain pickers** — when a chain action returns a new view (e.g. picking
+   a Jira issue → picking a transition target), a fresh picker stacks on top.
+   `<Esc>` returns to the previous picker.
+4. **Action sub-picker** — `<C-a>` from the results picker opens a Telescope
+   list of every action available on the current row. `<CR>` on an action
+   fires it.
 
-Building on three new larkline CLI subcommands (shipped in larkline v0.13.0):
-
-- `lark list --json` — enumerate the plugin catalog
-- `lark invoke <plugin>` — run a plugin's `on_run`, get JSON output
-- `lark action <plugin> --action-json '<…>'` — fire one of the plugin's actions
-
-Forms (e.g. Bitwarden Generate Password) and mini-apps (Docker Dashboard) drop
-into the existing floating terminal as fallback.
-
-### Future
+## Future
 
 - Two-way streaming so `on_action` results update a Neovim buffer in real time.
 - Action-result previewers in Telescope (e.g. preview a Jira issue body while
