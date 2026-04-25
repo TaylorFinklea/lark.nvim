@@ -145,6 +145,12 @@ function M.search(query)
   end
 end
 
+--- Open the Telescope-native picker over the Lark plugin catalog.
+--- @param opts table|nil  Telescope picker options
+function M.telescope(opts)
+  require("lark.picker").plugins(opts or {})
+end
+
 --- Setup function for lazy.nvim.
 ---@param opts table|nil
 function M.setup(opts)
@@ -162,6 +168,12 @@ function M.setup(opts)
   vim.api.nvim_create_user_command("LarkSearch", function(args)
     M.search(args.args)
   end, { nargs = "?", desc = "Open Lark with search query" })
+
+  -- :LarkTelescope is a convenience for users who haven't loaded the
+  -- Telescope extension; equivalent to :Telescope lark once loaded.
+  vim.api.nvim_create_user_command("LarkTelescope", function()
+    M.telescope()
+  end, { desc = "Open Lark plugin picker via Telescope" })
 end
 
 return M
