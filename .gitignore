@@ -1,0 +1,8 @@
+# Editor + OS noise
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Lua build artifacts (none expected, but keep us safe)
+*.luac
