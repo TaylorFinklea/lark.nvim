@@ -93,11 +93,8 @@ function M.plugins(opts)
         if not selection then
           return
         end
-        -- Phase E placeholder: until Phase F's results picker lands, drop into
-        -- the floating-terminal TUI pre-filtered for the picked plugin. Lets
-        -- users get value from `:Telescope lark` immediately.
-        local lark = require("lark")
-        lark.search(selection.value.name)
+        -- Invoke the plugin and push a results picker on top.
+        require("lark.results").invoke_and_show(selection.value.name)
       end)
       return true
     end,
