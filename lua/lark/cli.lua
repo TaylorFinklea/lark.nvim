@@ -51,7 +51,14 @@ function M.run_json(args)
       table.concat(args, " "), code,
       trimmed ~= "" and trimmed or "(no stderr)")
   end
-  local ok, decoded = pcall(vim.json.decode, stdout)
+  -- `luanil = { object = true, array = true }` makes JSON `null` decode to
+  -- Lua `nil` instead of `vim.NIL` userdata. Without this, optional fields
+  -- on `lark list --json` (quickkey, plugin_group, category, …) crash any
+  -- `entry.quickkey ~= ""` style check downstream — userdata is truthy but
+  -- can't be concatenated with `..`.
+  local ok, decoded = pcall(vim.json.decode, stdout, {
+    luanil = { object = true, array = true },
+  })
   if not ok then
     return nil, string.format("`lark %s` produced non-JSON output: %s",
       table.concat(args, " "),
