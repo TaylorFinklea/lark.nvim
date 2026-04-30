@@ -46,6 +46,25 @@ Requires `lark` v0.13.0+ on `$PATH` (the Telescope source uses
 
 Override in your lazy.nvim spec via `keys = { … }` if needed.
 
+## Previewers (v0.14.0+)
+
+The results picker now renders the focused row's body in Telescope's
+right-hand pane while you scroll. Reads an optional `preview` field on each
+row (markdown by convention; plain text fine). Empty/missing → the pane
+shows `(no preview available)`. The buffer's filetype is set to `markdown`,
+so any markdown highlighter or treesitter `markdown` parser styles the
+content for free.
+
+| Plugin | Preview | Notes |
+|---|---|---|
+| GitHub (My PRs, Issues) | On by default | `search/issues` already returns the body. |
+| Atlassian | Opt-in via `preview_full` setting | Default off. When on, list calls fetch issue descriptions / page bodies — adds latency. Confluence reducer is best-effort: prose pages render cleanly, macro-heavy pages may show residual placeholders. |
+| Bitwarden (Vault) | On by default | Honors the existing `redact_secrets` setting — passwords / CVV / SSN are masked. |
+| Other plugins | Empty (placeholder) | Plugin authors opt in by setting `preview` on each row. |
+
+If your Telescope theme is `dropdown` or otherwise omits the previewer,
+the picker keeps working — the previewer is silently ignored.
+
 ## Commands
 
 | Command | Action |
@@ -128,9 +147,12 @@ require("lark").setup({
 
 ## Future
 
+- Lazy preview fetching (Approach B) — `preview_action` callback for
+  plugins that don't want to pre-load every row's body.
+- Treesitter highlighting beyond markdown filetype default.
+- Attachments / images in previews.
+- Streaming previews — live-update a row's preview while reading.
 - Two-way streaming so `on_action` results update a Neovim buffer in real time.
-- Action-result previewers in Telescope (e.g. preview a Jira issue body while
-  scrolling the list).
 
 ## License
 
