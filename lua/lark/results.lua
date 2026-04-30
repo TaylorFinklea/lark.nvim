@@ -74,6 +74,7 @@ function M.show(plugin_name, output)
 
   pickers.new({}, {
     prompt_title = output.title or plugin_name,
+    previewer = require("lark.previewer").build(),
     finder = finders.new_table({
       results = items,
       entry_maker = function(item)
