@@ -156,4 +156,4 @@ require("lark").setup({
 
 ## License
 
-GPL-3.0-only — same as larkline.
+MIT — see [LICENSE](LICENSE). Same as larkline.
