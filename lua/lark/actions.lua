@@ -132,7 +132,7 @@ function M._handle_confirmation(plugin_name, action, outcome, on_chain)
 end
 
 --- Open a sub-Telescope picker over `actions` so the user can pick which
---- one to fire (bound to <C-a> in the results picker).
+--- one to fire (bound to <C-k> in the results picker).
 function M.action_picker(plugin_name, item, on_chain)
   local pickers = require("telescope.pickers")
   local finders = require("telescope.finders")

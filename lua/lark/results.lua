@@ -9,7 +9,7 @@
 --
 -- Mappings on the results picker:
 --   <CR>   → fire the first action in the row's `actions` list
---   <C-a>  → open a sub-picker showing all actions for the row
+--   <C-k>  → open a sub-picker showing all actions for the row
 --   <Esc>  → close (Telescope default; chain pickers stack naturally)
 
 local M = {}
@@ -109,16 +109,16 @@ function M.show(plugin_name, output)
         end
         actions_mod.dispatch(plugin_name, item.actions[1], on_chain)
       end)
-      -- <C-a> opens the action sub-picker. Insert + Normal both bound so
+      -- <C-k> opens the action sub-picker. Insert + Normal both bound so
       -- the muscle memory works whichever mode you're in.
-      map("i", "<C-a>", function()
+      map("i", "<C-k>", function()
         local sel = action_state.get_selected_entry()
         tactions.close(prompt_bufnr)
         if sel then
           actions_mod.action_picker(plugin_name, sel.value, on_chain)
         end
       end)
-      map("n", "<C-a>", function()
+      map("n", "<C-k>", function()
         local sel = action_state.get_selected_entry()
         tactions.close(prompt_bufnr)
         if sel then
